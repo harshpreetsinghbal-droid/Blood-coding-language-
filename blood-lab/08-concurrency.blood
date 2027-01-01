@@ -1,0 +1,74 @@
+// Task 08: structured concurrency — scope, fork, all, race, par_map.
+
+fn conc_add(x: u64, y: u64) -> u64 needs { std.tasks.Tasks } {
+    let (a, b) = all { x * 2u64, y + 3u64 }
+    a + b
+}
+
+fn sum_range(xs: Vec<u64>, from: u64, to: u64) -> u64 {
+    loop (i: u64 = from, acc: u64 = 0) {
+        if i >= to { break acc }
+        continue(i + 1, acc + xs[i])
+    }
+}
+
+fn sum_par(xs: Vec<u64>) -> u64 needs { std.tasks.Tasks } {
+    let n = xs.len()
+    let half = n / 2
+    let (left, right) = all {
+        sum_range(xs, 0, half),
+        sum_range(xs, half, n),
+    }
+    left + right
+}
+
+fn race_first(a: u64, b: u64) -> u64 needs { std.tasks.Tasks } {
+    race { a, b }
+}
+
+fn scoped_sum() -> u64 needs { std.tasks.Tasks } {
+    scope {
+        let a = fork { 10u64 }
+        let b = fork { 20u64 }
+        std.tasks.Task.join_ok(move a) + std.tasks.Task.join_ok(move b)
+    }
+}
+
+fn par_map_sum(xs: Vec<u64>) -> u64 needs { std.tasks.Tasks } {
+    let results: Vec<u64> = std.tasks.par_map(xs, { x => x * 2 })
+    loop (i: u64 = 0, acc: u64 = 0) {
+        if i >= results.len() { break acc }
+        continue(i + 1, acc + results[i])
+    }
+}
+
+test "all mixed tuple" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert conc_add(10u64, 4u64) == 27u64
+    }
+}
+test "sum par" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert sum_par([1u64, 2u64, 3u64, 4u64]) == 10u64
+    }
+}
+test "sum par odd" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert sum_par([1u64, 2u64, 3u64, 4u64, 5u64]) == 15u64
+    }
+}
+test "race first" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert race_first(7u64, 9u64) == 7u64
+    }
+}
+test "scoped sum" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert scoped_sum() == 30u64
+    }
+}
+test "par map sum" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert par_map_sum([1u64, 2u64, 3u64]) == 12u64
+    }
+}

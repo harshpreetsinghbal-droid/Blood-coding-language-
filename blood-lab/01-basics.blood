@@ -1,0 +1,58 @@
+// Task 01: basics — functions, arithmetic, control flow, structs, enums.
+
+fn add(a: u64, b: u64) -> u64 { a + b }
+
+fn sum_to(n: u64) -> u64 {
+    loop (i: u64 = 0, acc: u64 = 0) {
+        if i > n { break acc }
+        continue(i + 1, acc + i)
+    }
+}
+
+fn first_even(xs: Vec<u64>) -> u64 {
+    for i in 0..xs.len() {
+        if xs[i] % 2 == 0 { return xs[i] }
+    }
+    0
+}
+
+@derive(Copy)
+enum Shape {
+    Circle(u64)
+    Rect(u64, u64)
+}
+
+fn area(s: Shape) -> u64 {
+    match s {
+        .Circle(r) => r * r
+        .Rect(w, h) => w * h
+    }
+}
+
+struct Point {
+    x: u64
+    y: u64
+}
+
+@derive(Copy, Eq)
+struct Vec2 {
+    x: i64
+    y: i64
+}
+
+test "add_basics" { assert add(2, 40) == 42 }
+test "sum_to_basics" { assert sum_to(10) == 55 }
+test "sum_to zero" { assert sum_to(0) == 0 }
+test "first_even_basics" { assert first_even([1, 3, 4, 7, 8]) == 4 }
+test "first_even none" { assert first_even([1, 3, 5]) == 0 }
+test "area circle" { assert area(Shape.Circle(3)) == 9 }
+test "area rect" { assert area(Shape.Rect(2, 5)) == 10 }
+test "struct fields" {
+    let p: Point = Point { x: 1, y: 2 }
+    assert p.x == 1 && p.y == 2
+}
+test "copy struct eq" {
+    let a: Vec2 = Vec2 { x: 1, y: 2 }
+    let b: Vec2 = Vec2 { x: 1, y: 2 }
+    assert a == b
+}

@@ -1,0 +1,4 @@
+namespace demo.math
+
+test "add works" { assert add(2, 40) == 42 }
+test "mul works" { assert mul(3, 5) == 15 }

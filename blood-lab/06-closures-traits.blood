@@ -1,0 +1,67 @@
+// Task 06: closures, traits, @derive, generics, contracts.
+
+fn twice<T>(x: T, f: T -> T from { f }) -> T {
+    f(f(x))
+}
+
+fn apply_to_all(xs: Vec<u64>, f: u64 -> u64 from { f }) -> Vec<u64> {
+    xs.map { x => f(x) }
+}
+
+fn sort_desc(mut xs: Vec<u64>) -> Vec<u64> {
+    xs.sort_by { a, b => b.cmp(a) }
+    xs.clone()
+}
+
+fn run_twice(f: () -> () from { f }) -> u64 {
+    f()
+    f()
+    2
+}
+
+@derive(Copy, Eq, Ord, Show, Default)
+struct Score {
+    pts: u64
+    tag: u64 = 0
+}
+
+fn highest(xs: Vec<Score>) -> Option<Score> {
+    loop (i: u64 = 0, best: Option<Score> = .None) {
+        if i >= xs.len() { break best }
+        let s = xs[i]
+        match best {
+            .None => continue(i + 1, .Some(s))
+            .Some(b) => {
+                if s > b { continue(i + 1, .Some(s)) } else { continue(i + 1, best) }
+            }
+        }
+    }
+}
+
+fn generic_id<T>(move x: T) -> T { x }
+
+fn requires_pos(n: u64) -> u64 requires n > 0 { n }
+
+fn ensures_pos(n: u64) -> u64 ensures { r => r > 0 } { n + 1 }
+
+test "twice closure" { assert twice(5u64, { x => x + 1 }) == 7u64 }
+test "apply to all" { assert apply_to_all([1, 2, 3], { x => x * 10 }) == [10, 20, 30] }
+test "sort desc" { let xs: Vec<u64> = [3, 1, 2]
+    assert sort_desc(mut xs) == [3, 2, 1] }
+test "sort desc empty" { let empty: Vec<u64> = []
+    assert sort_desc(mut empty) == [] }
+test "zero arg closure" { assert run_twice({ => () }) == 2 }
+test "score default" {
+    let s: Score = Score.default()
+    assert s.pts == 0 && s.tag == 0
+}
+test "score show" { assert Score { pts: 7 } == Score { pts: 7 } }
+test "highest picks max" {
+    let xs: Vec<Score> = [Score { pts: 3 }, Score { pts: 9 }, Score { pts: 5 }]
+    assert highest(xs) == .Some(Score { pts: 9 })
+}
+test "highest empty" { assert highest([]) == .None }
+test "generic id" { assert generic_id(move 42u64) == 42u64 }
+test "generic id str" { assert generic_id(move "hi") == "hi" }
+test "requires ok" { assert requires_pos(5u64) == 5u64 }
+test "ensures" { assert ensures_pos(0) == 1 }

@@ -1,0 +1,85 @@
+// Task 09: control flow — while, for/else, match guards, is-patterns, FizzBuzz.
+
+fn fizzbuzz(n: u64) -> str {
+    if n % 15 == 0 {
+        "fizzbuzz"
+    } else if n % 3 == 0 {
+        "fizz"
+    } else if n % 5 == 0 {
+        "buzz"
+    } else {
+        "$n"
+    }
+}
+
+fn fizzbuzz_join(n: u64) -> str fails { std.Malformed } {
+    let out: std.bytes.Bytes = std.bytes.Bytes.new()
+    loop (i: u64 = 1) {
+        if i > n { break }
+        out.push_str(fizzbuzz(i))
+        if i < n { out.push_str(" ") }
+        continue(i + 1)
+    }
+    out.to_str()?
+}
+
+fn first_match(xs: Vec<u64>) -> Option<u64> {
+    for x in xs {
+        if x > 10 && x < 20 { return .Some(x) }
+    }
+    .None
+}
+
+fn count_even(xs: Vec<u64>) -> u64 {
+    let count: u64 = 0
+    for x in xs {
+        if x % 2 == 0 { count += 1 }
+    }
+    count
+}
+
+fn classify(n: u64) -> str {
+    if n == 0 { "zero" }
+    else if n >= 1 && n <= 9 { "small" }
+    else if n >= 10 && n <= 99 { "medium" }
+    else { "large" }
+}
+
+fn kind_of(v: Option<u64>) -> str {
+    if v is .Some(_) { "has" } else { "none" }
+}
+
+fn nested_is(v: Option<u64>) -> u64 {
+    if v is .Some(x) && x > 5 { x } else { 0 }
+}
+
+fn sum_until(n: u64) -> u64 {
+    loop (i: u64 = 0, acc: u64 = 0) {
+        if i >= n { break acc }
+        continue(i + 1, acc + i)
+    }
+}
+
+fn word_count(s: str) -> u64 {
+    s.split(" ").filter { w => w.len() > 0 }.len()
+}
+
+test "fizzbuzz fb" { assert fizzbuzz(15) == "fizzbuzz" }
+test "fizzbuzz fizz" { assert fizzbuzz(3) == "fizz" }
+test "fizzbuzz buzz" { assert fizzbuzz(5) == "buzz" }
+test "fizzbuzz num" { assert fizzbuzz(7) == "7" }
+test "fizzbuzz join" { assert (fizzbuzz_join(5) ?? "") == "1 2 fizz 4 buzz" }
+test "first match" { assert first_match([1, 15, 25, 30]) == .Some(15) }
+test "first match none" { assert first_match([1, 2, 3]) == .None }
+test "count even" { assert count_even([1, 2, 3, 4, 5, 6]) == 3 }
+test "classify zero" { assert classify(0) == "zero" }
+test "classify small" { assert classify(5) == "small" }
+test "classify medium" { assert classify(50) == "medium" }
+test "classify large" { assert classify(500) == "large" }
+test "kind of some" { assert kind_of(.Some(1)) == "has" }
+test "kind of none" { assert kind_of(.None) == "none" }
+test "nested is" { assert nested_is(.Some(10)) == 10 }
+test "nested is small" { assert nested_is(.Some(2)) == 0 }
+test "nested is none" { assert nested_is(.None) == 0 }
+test "sum until" { assert sum_until(5) == 10 }
+test "word count" { assert word_count("the quick brown fox") == 4 }

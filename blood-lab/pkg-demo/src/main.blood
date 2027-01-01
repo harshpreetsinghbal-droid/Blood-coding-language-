@@ -1,0 +1,6 @@
+namespace demo
+
+pub fn main() -> u8 {
+    let s = demo.math.add(2, 40) + demo.math.mul(3, 5)
+    if s == 65 { 0 } else { 1 }
+}

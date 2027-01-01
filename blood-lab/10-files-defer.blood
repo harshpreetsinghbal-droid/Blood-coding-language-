@@ -1,0 +1,78 @@
+// Task 10: file I/O over MemFs, defer, and a small line-counting program.
+
+enum IoFail { Bad }
+
+fn write_and_read(path: str, content: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    std.sys.write_text(path, content)?
+    std.sys.Fs.read_text(path)?
+}
+
+fn exists_check(path: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.exists(path)?
+}
+
+fn count_lines(content: str) -> u64 {
+    content.lines().len()
+}
+
+fn count_words(content: str) -> u64 {
+    let words = content.split(" ")
+    loop (i: u64 = 0, acc: u64 = 0) {
+        if i >= words.len() { break acc }
+        if words[i].len() > 0 { continue(i + 1, acc + 1) }
+        continue(i + 1, acc)
+    }
+}
+
+fn make_dir_then_write(dir: str, name: str, content: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all(dir)?
+    std.sys.write_text(std.path.join(dir, name), content)?
+    1u64
+}
+
+fn with_cleanup() -> u64 {
+    let state: u64 = 0
+    defer { state = 99 }
+    state = 5
+    state
+}
+
+test "write and read" {
+    provide { std.sys.MemFs } {
+        let out: str = write_and_read("/hello.txt", "hi there") ?? "ERR"
+        assert out == "hi there"
+    }
+}
+test "file exists" {
+    provide { std.sys.MemFs } {
+        let none: bool = match (try exists_check("/none.txt")) {
+            .Ok(v) => v
+            .Err(_) => false
+        }
+        assert !none
+        std.sys.write_text("/x.txt", "x")?
+        let some: bool = match (try exists_check("/x.txt")) {
+            .Ok(v) => v
+            .Err(_) => false
+        }
+        assert some
+    }
+}
+test "count lines" { assert count_lines("a\nb\nc") == 3 }
+test "count lines one" { assert count_lines("only") == 1 }
+test "count words" { assert count_words("the quick brown fox") == 4 }
+test "make dir and write" {
+    provide { std.sys.MemFs } {
+        let r: u64 = match (try make_dir_then_write("/d", "f.txt", "data")) {
+            .Ok(v) => v
+            .Err(_) => fail IoFail.Bad
+        }
+        assert r == 1
+        let ok: bool = match (try std.sys.Fs.exists("/d/f.txt")) {
+            .Ok(v) => v
+            .Err(_) => false
+        }
+        assert ok
+    }
+}
+test "defer runs on exit" { assert with_cleanup() == 5 }

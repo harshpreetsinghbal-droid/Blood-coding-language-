@@ -1,0 +1,68 @@
+// Task 12: more std — parsing, hex, time, ordering, min/max, clamp.
+
+fn parse_and_double(s: str) -> u64 fails { std.Malformed, std.Overflow } {
+    let n: u64 = std.num.parse_u64(s)?
+    n * 2
+}
+
+fn parse_or_zero(s: str) -> u64 {
+    std.num.parse_u64(s) ?? 0
+}
+
+fn hex_encode(bytes: [u8]) -> str {
+    std.enc.hex_str(bytes)
+}
+
+fn hex_decode(s: str) -> Vec<u8> fails { std.Malformed } {
+    std.enc.hex_decode_vec(s)?
+}
+
+fn min_max(a: u64, b: u64) -> u64 {
+    std.num.min(a, b)
+}
+
+fn clamp_val(x: u64) -> u64 {
+    std.num.clamp(x, 10u64, 20u64)
+}
+
+fn ordering_test(a: u64, b: u64) -> std.Ordering {
+    a.cmp(b)
+}
+
+fn is_eq(a: u64, b: u64) -> bool {
+    a == b
+}
+
+fn time_seconds(s: i64) -> std.time.Duration {
+    std.time.seconds(s)
+}
+
+fn rotate_bits(x: u64) -> u64 {
+    x.rotate_left(4)
+}
+
+fn swap_bytes(x: u64) -> u64 {
+    x.swap_bytes()
+}
+
+fn reverse_bits(x: u8) -> u8 {
+    x.reverse_bits()
+}
+
+test "parse and double" { assert (parse_and_double("21") ?? 0) == 42 }
+test "parse or zero bad" { assert parse_or_zero("nope") == 0 }
+test "parse or zero good" { assert parse_or_zero("5") == 5 }
+test "hex encode" { assert hex_encode([0xde, 0xad, 0xbe, 0xef]) == "deadbeef" }
+test "hex decode" { assert (hex_decode("deadbeef") ?? []) == [0xde, 0xad, 0xbe, 0xef] }
+test "min max" { assert min_max(5, 9) == 5 }
+test "clamp low" { assert clamp_val(5) == 10 }
+test "clamp mid" { assert clamp_val(15) == 15 }
+test "clamp high" { assert clamp_val(99) == 20 }
+test "ordering lt" { assert ordering_test(1, 2) == std.Ordering.Less }
+test "ordering eq" { assert ordering_test(3, 3) == std.Ordering.Equal }
+test "ordering gt" { assert ordering_test(9, 2) == std.Ordering.Greater }
+test "eq" { assert is_eq(4, 4) }
+test "time seconds" { assert time_seconds(5).to_seconds_f64() == 5.0 }
+test "rotate left" { assert rotate_bits(0x1u64) == 0x10 }
+test "swap bytes" { assert swap_bytes(0x0102030405060708u64) == 0x0807060504030201u64 }
+test "reverse bits" { assert reverse_bits(0x12u8) == 0x48u8 }

@@ -1,0 +1,61 @@
+// Task 02: ownership and borrowing — mut params, move, clone, to_owned, views.
+
+fn bump(mut n: u64) -> u64 {
+    n += 1
+    n
+}
+
+fn take_owner(move v: Vec<u64>) -> u64 {
+    v.len()
+}
+
+fn clone_vec(v: Vec<u64>) -> Vec<u64> {
+    v.clone()
+}
+
+fn push_one(mut v: Vec<u64>, x: u64) -> Vec<u64> {
+    v.push(x)
+    v.clone()
+}
+
+fn sum_vec(v: Vec<u64>) -> u64 {
+    loop (i: u64 = 0, acc: u64 = 0) {
+        if i >= v.len() { break acc }
+        continue(i + 1, acc + v[i])
+    }
+}
+
+fn get_cloned(v: Vec<u64>, i: u64) -> Option<u64> {
+    v.get_cloned(i)
+}
+
+fn view_str(s: str) -> u64 {
+    s.len()
+}
+
+fn owned_str(s: str) -> str {
+    s.clone()
+}
+
+fn text_slice(s: str) -> str {
+    s[0..2]
+}
+
+fn joined(xs: Vec<str>) -> str {
+    std.text.join(xs, ", ")
+}
+
+test "bump mut param" { assert bump(mut 1) == 2 }
+test "bump mut param again" { assert bump(mut 41) == 42 }
+test "take move vec" { assert take_owner([1, 2, 3]) == 3 }
+test "clone vec" { assert clone_vec([5, 6]).len() == 2 }
+test "push one" { let src: Vec<u64> = [1, 2]
+    let out = push_one(mut src, 3)
+    assert out == [1, 2, 3] }
+test "sum vec" { assert sum_vec([1, 2, 3, 4]) == 10 }
+test "get cloned present" { assert get_cloned([10, 20], 1) == .Some(20) }
+test "get cloned absent" { assert get_cloned([10], 5) == .None }
+test "view str len" { assert view_str("hello") == 5 }
+test "owned str" { assert owned_str("abc") == "abc" }
+test "text slice" { assert text_slice("hello world") == "he" }
+test "join" { assert joined(["a", "b", "c"]) == "a, b, c" }

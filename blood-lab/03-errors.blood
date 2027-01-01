@@ -1,0 +1,59 @@
+// Task 03: failures — fails declarations, ?, catch, ??, Option/Result.
+
+@derive(std.Show, Eq)
+struct TooBig { n: u64 }
+
+fn checked(n: u64) -> u64 fails { TooBig } {
+    if n > 100 { fail TooBig { n } } else { n }
+}
+
+enum ParseErr { Bad, Over }
+
+fn parse_digit(s: str) -> u64 fails { ParseErr } {
+    if s.len() != 1 { fail ParseErr.Bad }
+    let c = s.byte(0)
+    if c < '0' || c > '9' { fail ParseErr.Bad }
+    (c - '0').to_u64()
+}
+
+fn try_checked(n: u64) -> Option<u64> {
+    match (try checked(n)) {
+        .Ok(v) => .Some(v)
+        .Err(_) => .None
+    }
+}
+
+fn or_default(n: u64) -> u64 {
+    checked(n) ?? 0
+}
+
+fn safe_parse(s: str) -> u64 {
+    match (try parse_digit(s)) {
+        .Ok(v) => v
+        .Err(ParseErr.Bad) => 0
+        .Err(ParseErr.Over) => 9
+    }
+}
+
+fn show_result(n: u64) -> str {
+    match (try checked(n)) {
+        .Ok(v) => "ok $v"
+        .Err(e) => "too big: $e"
+    }
+}
+
+test "checked ok" { assert (try checked(50)) == .Ok(50) }
+test "checked fail" {
+    match (try checked(200)) {
+        .Ok(_) => assert false
+        .Err(TooBig { n }) => assert n == 200
+    }
+}
+test "try checked some" { assert try_checked(50) == .Some(50) }
+test "try checked none" { assert try_checked(200) == .None }
+test "or default" { assert or_default(200) == 0 }
+test "or default ok" { assert or_default(5) == 5 }
+test "safe parse ok" { assert safe_parse("7") == 7 }
+test "safe parse bad" { assert safe_parse("x") == 0 }
+test "show result ok" { assert show_result(50) == "ok 50" }
+test "show result err" { assert show_result(200) == "too big: TooBig { n: 200 }" }

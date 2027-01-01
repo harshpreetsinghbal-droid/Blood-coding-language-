@@ -1,0 +1,97 @@
+// Task 07: services (needs/provide), JSON, and the deterministic test clock.
+
+enum TestErr { Bad }
+
+// A service with layers. (A `default` layer must be defined before the
+// service; the REPL evaluates one statement at a time, so we provide
+// explicitly here.)
+pub service Greeter {
+    fn greet(name: str) -> str
+}
+
+pub layer Greeter.Plain: Greeter {
+    fn greet(name: str) -> str { "hi $name" }
+}
+
+pub layer Greeter.Shout: Greeter {
+    fn greet(name: str) -> str { "HI $name!" }
+}
+
+fn use_greeter() -> str needs { Greeter } {
+    Greeter.greet("world")
+}
+
+@derive(std.Json)
+struct User {
+    name: str
+    age: u64
+    tag: str = ""
+}
+
+fn encode_user(u: User) -> str {
+    std.json.encode(u)
+}
+
+fn decode_user(s: str) -> User fails { std.json.Bad } {
+    std.json.decode(s)?
+}
+
+fn pretty_user(s: str) -> str fails { std.json.Bad } {
+    std.json.format_pretty(s)?
+}
+
+fn decode_or_default(s: str) -> User {
+    match (try decode_user(s)) {
+        .Ok(v) => v
+        .Err(_) => User { name: "?", age: 0 }
+    }
+}
+
+fn clock_now() -> u64 needs { std.sys.Clock } {
+    std.sys.Clock.now()
+}
+
+test "greeter plain layer" {
+    provide { Greeter.Plain } {
+        assert use_greeter() == "hi world"
+    }
+}
+test "greeter shout layer" {
+    provide { Greeter.Shout } {
+        assert use_greeter() == "HI world!"
+    }
+}
+test "encode user" {
+    let u: User = User { name: "amy", age: 10 }
+    assert encode_user(u) == "{\"name\":\"amy\",\"age\":10,\"tag\":\"\"}"
+}
+test "decode user" {
+    let u: User = decode_or_default("{\"name\":\"bob\",\"age\":30}")
+    assert u.name == "bob" && u.age == 30
+}
+test "decode user default tag" {
+    let u: User = decode_or_default("{\"name\":\"bob\",\"age\":30}")
+    assert u.tag == ""
+}
+test "decode bad falls back" {
+    let u: User = decode_or_default("not json")
+    assert u.name == "?" && u.age == 0
+}
+test "decode bad fails" {
+    match (try decode_user("not json")) {
+        .Ok(_) => assert false
+        .Err(_) => assert true
+    }
+}
+test "pretty json" {
+    let out: str = match (try pretty_user("{\"name\":\"a\",\"age\":1}")) {
+        .Ok(v) => v
+        .Err(_) => fail TestErr.Bad
+    }
+    assert out.contains("\n")
+}
+test "fixed clock zero" {
+    provide { std.sys.Clock.Fixed } {
+        assert clock_now() == 0
+    }
+}

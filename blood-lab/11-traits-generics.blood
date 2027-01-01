@@ -1,0 +1,116 @@
+// Todo 11: traits, manual impl, generics with bounds, and a mini todo list.
+
+@derive(Copy, Eq, Show, Ord)
+enum Priority { Low, High }
+
+@derive(Eq, Show)
+struct Todo {
+    id: u64
+    title: str
+    done: bool
+}
+
+fn task_title(t: Todo) -> str { t.title.clone() }
+
+fn add_task(mut tasks: Vec<Todo>, id: u64, move title: str) -> Vec<Todo> {
+    tasks.push(Todo { id, title, done: false })
+    tasks.clone()
+}
+
+fn complete_task(mut tasks: Vec<Todo>, id: u64) -> Vec<Todo> {
+    loop (i: u64 = 0) {
+        if i >= tasks.len() { break }
+        if tasks[i].id == id {
+            tasks[i].done = true
+            break
+        }
+        continue(i + 1)
+    }
+    tasks.clone()
+}
+
+fn pending_titles(tasks: Vec<Todo>) -> Vec<str> {
+    tasks.filter { t => !t.done }.map { t => t.title.clone() }
+}
+
+fn count_done(tasks: Vec<Todo>) -> u64 {
+    loop (i: u64 = 0, acc: u64 = 0) {
+        if i >= tasks.len() { break acc }
+        if tasks[i].done { continue(i + 1, acc + 1) }
+        continue(i + 1, acc)
+    }
+}
+
+// Generic helper with a std.Clone bound.
+fn clone_all<T: std.Clone>(xs: Vec<T>) -> Vec<T> {
+    loop (i: u64 = 0, acc: Vec<T> = []) {
+        if i >= xs.len() { break acc }
+        acc.push(xs[i].clone())
+        continue(i + 1, acc)
+    }
+}
+
+// A trait with a manual impl.
+trait Describe {
+    fn describe(x: Self) -> str
+}
+
+impl Describe for u64 {
+    fn describe(x: Self) -> str { "count $x" }
+}
+
+impl Describe for str {
+    fn describe(x: Self) -> str { "text: $x" }
+}
+
+fn show_describe<T: Describe>(x: T) -> str {
+    x.describe()
+}
+
+// Sorting tasks by id using a closure comparator.
+fn tasks_by_id(mut tasks: Vec<Todo>) -> Vec<Todo> {
+    tasks.sort_by { a, b => a.id.cmp(b.id) }
+    tasks.clone()
+}
+
+test "add task" {
+    let base: Vec<Todo> = []
+    let tasks: Vec<Todo> = add_task(mut base, 1, move "write blood")
+    assert tasks.len() == 1
+    assert task_title(tasks[0]) == "write blood"
+}
+test "complete task" {
+    let base: Vec<Todo> = []
+    let with_one: Vec<Todo> = add_task(mut base, 1, move "a")
+    let tasks: Vec<Todo> = complete_task(mut with_one, 1)
+    assert count_done(tasks) == 1
+}
+test "pending titles" {
+    let base: Vec<Todo> = []
+    let t: Vec<Todo> = add_task(mut base, 1, move "one")
+    let t2: Vec<Todo> = add_task(mut t, 2, move "two")
+    let t3: Vec<Todo> = complete_task(mut t2, 1)
+    let t = t3
+    assert pending_titles(t) == ["two"]
+}
+test "count done" {
+    let base: Vec<Todo> = []
+    let t: Vec<Todo> = add_task(mut base, 1, move "a")
+    let t2: Vec<Todo> = add_task(mut t, 2, move "b")
+    let t3: Vec<Todo> = complete_task(mut t2, 1)
+    let t = t3
+    assert count_done(t) == 1
+}
+test "clone all u64" { let xs: Vec<u64> = [1u64, 2u64, 3u64]
+    assert clone_all(xs) == [1u64, 2u64, 3u64] }
+test "describe u64" { assert show_describe(7u64) == "count 7" }
+test "describe str" { assert show_describe("hello") == "text: hello" }
+test "tasks by id" {
+    let base: Vec<Todo> = []
+    let t: Vec<Todo> = add_task(mut base, 3, move "c")
+    let t2: Vec<Todo> = add_task(mut t, 1, move "a")
+    let t3: Vec<Todo> = add_task(mut t2, 2, move "b")
+    let sorted = tasks_by_id(mut t3)
+    assert sorted[0].id == 1
+    assert sorted[2].id == 3
+}

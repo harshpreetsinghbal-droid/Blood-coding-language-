@@ -1,0 +1,71 @@
+// Task 04: collections — Vec, Map, Set, iteration, filters.
+
+fn sum(xs: Vec<u64>) -> u64 {
+    loop (i: u64 = 0, acc: u64 = 0) {
+        if i >= xs.len() { break acc }
+        continue(i + 1, acc + xs[i])
+    }
+}
+
+fn len_of(xs: Vec<u64>) -> u64 {
+    xs.len()
+}
+
+fn map_get(m: Map<str, u64>, k: str) -> Option<u64> {
+    m.lookup(k)
+}
+
+fn map_insert(mut m: Map<str, u64>, move k: str, move v: u64) -> u64 {
+    m.insert(k, v)
+    m.len()
+}
+
+fn set_has(s: Set<u64>, x: u64) -> bool {
+    s.contains(x)
+}
+
+fn evens(xs: Vec<u64>) -> Vec<u64> {
+    xs.filter { x => x % 2 == 0 }
+}
+
+fn doubled(xs: Vec<u64>) -> Vec<u64> {
+    xs.map { x => x * 2 }
+}
+
+fn find_first(xs: Vec<u64>) -> Option<u64> {
+    for x in xs {
+        if x > 100 { return .Some(x) }
+    }
+    .None
+}
+
+fn build_map() -> Map<str, u64> {
+    let m: Map<str, u64> = Map.new()
+    m.insert("a", 1)
+    m.insert("b", 2)
+    m
+}
+
+test "vec sum" { assert sum([1, 2, 3, 4]) == 10 }
+test "vec len" { assert len_of([1, 2, 3]) == 3 }
+test "vec empty" { assert len_of([]) == 0 }
+test "map lookup hit" { assert map_get(build_map(), "a") == .Some(1) }
+test "map lookup miss" { assert map_get(build_map(), "z") == .None }
+test "map insert len" {
+    let m: Map<str, u64> = Map.new()
+    assert map_insert(mut m, move "x", move 9) == 1
+}
+test "set contains" {
+    let s: Set<u64> = Set.new()
+    s.insert(5)
+    assert set_has(s, 5)
+}
+test "set not contains" {
+    let s: Set<u64> = Set.new()
+    s.insert(5)
+    assert !set_has(s, 6)
+}
+test "filter evens" { assert evens([1, 2, 3, 4, 5, 6]) == [2, 4, 6] }
+test "map doubled" { assert doubled([1, 2, 3]) == [2, 4, 6] }
+test "find first" { assert find_first([1, 5, 150, 3]) == .Some(150) }
+test "find first none" { assert find_first([1, 5, 3]) == .None }

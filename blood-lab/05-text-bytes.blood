@@ -1,0 +1,80 @@
+// Task 05: text and bytes — strings, interpolation, slicing, Bytes buffer.
+
+fn greet(name: str, age: u64) -> str {
+    "hi $name (${age + 1})"
+}
+
+fn trimmed(s: str) -> str {
+    s.trim()
+}
+
+fn split_words(s: str) -> Vec<str> {
+    s.split(" ")
+}
+
+fn lines_of(s: str) -> Vec<str> {
+    s.lines()
+}
+
+fn joined_text(xs: Vec<str>) -> str {
+    std.text.join(xs, "-")
+}
+
+fn replace_text(s: str) -> str {
+    s.replace("a", "X")
+}
+
+fn contains_text(s: str) -> bool {
+    s.contains("blood")
+}
+
+fn starts_text(s: str) -> bool {
+    s.starts_with("hello")
+}
+
+fn find_text(s: str) -> Option<u64> {
+    match (try s.find("blood")) {
+        .Ok(i) => .Some(i)
+        .Err(_) => .None
+    }
+}
+
+fn push_to_str(s: str) -> str fails { std.Malformed } {
+    let b: std.bytes.Bytes = std.bytes.Bytes.new()
+    b.push_str(s)
+    b.push_str("!")
+    b.to_str()?
+}
+
+fn byte_at(s: str) -> u8 {
+    s.byte(0)
+}
+
+fn len_text(s: str) -> u64 {
+    s.len()
+}
+
+fn is_empty_text(s: str) -> bool {
+    s.is_empty()
+}
+
+fn char_count(s: str) -> u64 {
+    std.text.char_count(s)
+}
+
+test "interpolate" { assert greet("amy", 10) == "hi amy (11)" }
+test "trim" { assert trimmed("  hi  ") == "hi" }
+test "split words" { assert split_words("a b c") == ["a", "b", "c"] }
+test "lines" { assert lines_of("x\ny\nz") == ["x", "y", "z"] }
+test "join" { assert joined_text(["a", "b", "c"]) == "a-b-c" }
+test "replace" { assert replace_text("banana") == "bXnXnX" }
+test "contains" { assert contains_text("blood language") }
+test "starts" { assert starts_text("hello world") }
+test "find" { assert find_text("xbloody") == .Some(1) }
+test "find miss" { assert find_text("xyz") == .None }
+test "push str" { assert (push_to_str("abc") ?? "") == "abc!" }
+test "byte at" { assert byte_at("Ax") == 'A' }
+test "len" { assert len_text("hello") == 5 }
+test "is empty" { assert is_empty_text("") }
+test "not empty" { assert !is_empty_text("x") }
+test "char count" { assert char_count("abc") == 3 }
