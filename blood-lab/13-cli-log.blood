@@ -1,0 +1,58 @@
+// Task 13: CLI derive and structured logging.
+
+@derive(cli.Command)
+struct Greet {
+    name: str
+    count: u64 = 1
+}
+
+fn parse_greet(args: Vec<str>) -> Greet fails { cli.Usage } {
+    cli.parse(args)?
+}
+
+fn greet_text(g: Greet) -> str fails { std.Malformed } {
+    let out: std.bytes.Bytes = std.bytes.Bytes.new()
+    loop (i: u64 = 0) {
+        if i >= g.count { break }
+        out.push_str("hi ${g.name}\n")
+        continue(i + 1)
+    }
+    out.to_str()?
+}
+
+fn log_levels() -> u8 needs { std.Log } {
+    std.Log.trace("t")
+    std.Log.debug("d")
+    std.Log.info("i")
+    std.Log.warn("w")
+    std.Log.error("e")
+    0
+}
+
+fn log_with_fields() -> u8 needs { std.Log } {
+    std.Log.info("user joined", [std.log.Field.Uint("id", 42)])
+    0
+}
+
+test "cli parse greet" {
+    let g: Greet = parse_greet(["--name", "amy"]) ?? Greet { name: "?", count: 0 }
+    assert g.name == "amy"
+}
+test "cli parse default count" {
+    let g: Greet = parse_greet(["--name", "amy"]) ?? Greet { name: "?", count: 0 }
+    assert g.count == 1
+}
+test "greet text" {
+    let g: Greet = parse_greet(["--name", "amy", "--count", "2"]) ?? Greet { name: "?", count: 0 }
+    assert (greet_text(g) ?? "") == "hi amy\nhi amy\n"
+}
+test "log levels noop" {
+    provide { std.Log.Null } {
+        assert log_levels() == 0
+    }
+}
+test "log with fields noop" {
+    provide { std.Log.Null } {
+        assert log_with_fields() == 0
+    }
+}

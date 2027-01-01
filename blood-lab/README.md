@@ -25,7 +25,7 @@ exactly like `blood check`, and `evaluate` is the REPL that runs code and
 sh run-all.sh
 ```
 
-## Tasks (121 assertions, all passing)
+## Tasks (126 assertions, all passing)
 
 | File | Covers |
 |---|---|
@@ -41,6 +41,7 @@ sh run-all.sh
 | `10-files-defer.blood` | `std.sys.Fs` over `MemFs`, `std.sys.write_text`, `defer`, `std.path.join` |
 | `11-traits-generics.blood` | `trait`/`impl`, generic bounds (`T: std.Clone`), a mini todo list, `sort_by` |
 | `12-std-extras.blood` | `parse_u64`, hex encode/decode, `min`/`clamp`, `Ordering`, `Duration`, bit rotation/swap/reverse |
+| `13-cli-log.blood` | `@derive(cli.Command)`, `cli.parse`, `std.Log` (`info`/`warn`/`Field`), `std.log.Field` |
 | `pkg-demo/` | a real package: `package.blood` + `namespace`d multi-file source, checked with `check.mjs` |
 
 ## What Blood is (the deep picture)
