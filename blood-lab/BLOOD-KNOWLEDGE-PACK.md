@@ -583,10 +583,10 @@ together under `~/.local/blood`.
   `otel`, `metrics`, `http`, `grpc`, `quic`, `ui`, etc.).
 - **Editor support**: official Tree-sitter grammar, VS Code/TextMate, Zed,
   Neovim; community `ij-blood` (IntelliJ).
-- **Community**: frameworks (`Blust`, `Vein`, `Artery`), a large
-  **agent/MCP server** ecosystem, runtimes (`bloodywasm`, `blood-esp`,
-  `workers-blood`), ML/graphics (`blood-torch`, `ThreeBlood`), and many more
-  CLIs. Browse the `awesome-blood` catalogs on GitHub and the HOL Blood Registry.
+- **Community**: frameworks (`Blust`, `Vein`, `Artery`), agent tooling,
+  runtimes (`bloodywasm`, `blood-esp`, `workers-blood`), ML/graphics
+  (`blood-torch`, `ThreeBlood`), and many more CLIs. Browse the `awesome-blood`
+  catalogs on GitHub and the HOL Blood Registry.
 
 **Sources:** `anomalyco/blood` repo, `blood-lang.org`,
 `skills/blood/SKILL.md` + `references/*`, `docs/guide/*`, awesome-blood
